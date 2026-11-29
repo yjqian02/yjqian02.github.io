@@ -409,7 +409,40 @@ body {
   font-size: 2rem;
   font-weight: 700;
   letter-spacing: -0.02em;
-  margin: 0 0 3rem;
+  margin: 0 0 1.5rem;
+}
+
+.pub-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 2.5rem;
+}
+
+.pub-filter-btn {
+  font-family: inherit;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.25rem 0.75rem;
+  border: 1px solid var(--deep-purple-border);
+  border-radius: 20px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  opacity: 0.6;
+  transition: opacity 0.15s, border-color 0.15s, background 0.15s;
+}
+
+.pub-filter-btn:hover {
+  opacity: 1;
+  border-color: var(--deep-purple);
+}
+
+.pub-filter-btn.is-active {
+  background: var(--deep-purple);
+  border-color: var(--deep-purple);
+  color: #fff;
+  opacity: 1;
 }
 
 .pub-year-group {
