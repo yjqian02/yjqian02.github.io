@@ -1,131 +1,53 @@
 {{ define "main" }}
 <section class="projects-page">
 
-  <h1 class="projects-title">{{ .Title }}</h1>
+  <h1 class="pub-list-title">{{ .Title }}</h1>
   {{ with .Description }}<p class="projects-subtitle">{{ . }}</p>{{ end }}
 
-  <div class="projects-layout">
+  {{ range .Pages.GroupByParam "theme" }}
+  <div class="theme-section" id="theme-{{ .Key | urlize }}">
+    <h2 class="theme-heading">{{ .Key }}</h2>
+    {{ range $p := .Pages.ByDate.Reverse }}
+    {{ $id := $p.File.Dir | strings.TrimSuffix "/" | path.Base }}
+    <div class="project-item" id="proj-{{ $id }}">
+      <h3 class="project-title-text">{{ $p.Title }}</h3>
+      {{ with $p.Params.summary }}<p class="project-summary">{{ . }}</p>{{ end }}
 
-    {{/* ── Left: sticky theme nav ── */}}
-    <nav class="projects-theme-nav" aria-label="Research themes">
-      {{ range .Pages.GroupByParam "theme" }}
-      <a class="theme-nav-link" href="#theme-{{ .Key | urlize }}">{{ .Key }}</a>
-      {{ end }}
-    </nav>
-
-    {{/* ── Right: grouped project list ── */}}
-    <div class="projects-content">
-      {{ range .Pages.GroupByParam "theme" }}
-      <div class="theme-section" id="theme-{{ .Key | urlize }}">
-        {{ range $p := .Pages.ByDate.Reverse }}
-        {{ $id := $p.File.Dir | strings.TrimSuffix "/" | path.Base }}
-        <div class="project-item" id="proj-{{ $id }}">
-          <button class="project-trigger" onclick="toggleProject('proj-{{ $id }}')" aria-expanded="false">
-            <span class="project-title-text">{{ $p.Title }}</span>
-          </button>
-          <div class="project-body">
-            {{ with $p.Params.summary }}<p class="project-summary">{{ . }}</p>{{ end }}
-
-            {{ with $p.Params.related_pubs }}
-            <div class="project-pubs">
-              {{ range . }}
-              {{ $slug := . }}
-              {{ $pub := index (where site.RegularPages "File.Dir" (printf "publication/%s/" $slug)) 0 }}
-              {{ with $pub }}
-              {{ $typeLabel := "" }}
-              {{ $typeClass := "" }}
-              {{ with .Params.publication_types }}
-                {{ $t := index . 0 }}
-                {{ if eq $t "article-journal" }}{{ $typeLabel = "Journal" }}{{ $typeClass = "badge-journal" }}
-                {{ else if eq $t "paper-conference" }}{{ $typeLabel = "Conference" }}{{ $typeClass = "badge-conference" }}
-                {{ else if eq $t "chapter" }}{{ $typeLabel = "Workshop" }}{{ $typeClass = "badge-workshop" }}
-                {{ else if eq $t "manuscript" }}{{ $typeLabel = "Preprint" }}{{ $typeClass = "badge-preprint" }}
-                {{ end }}
-              {{ end }}
-              {{ $primaryUrl := "" }}
-              {{ with .Params.url_pdf }}{{ if . }}{{ $primaryUrl = . }}{{ end }}{{ end }}
-              {{ if not $primaryUrl }}{{ with .Params.url_source }}{{ if . }}{{ $primaryUrl = . }}{{ end }}{{ end }}{{ end }}
-              {{ if not $primaryUrl }}{{ with .Params.url_video }}{{ if . }}{{ $primaryUrl = . }}{{ end }}{{ end }}{{ end }}
-              <article class="pub-entry project-pub-entry">
-                <div class="pub-body">
-                  <div class="pub-meta-top">
-                    {{ if $typeLabel }}<span class="pub-badge {{ $typeClass }}">{{ $typeLabel }}</span>{{ end }}
-                    {{ $vs := .Params.venue_short_override | default .Params.venue_short }}
-                    {{ if $vs }}<span class="venue-short-tag">{{ $vs }}</span>{{ end }}
-                    {{ with .Params.publication }}<span class="pub-venue">{{ . | markdownify }}</span>{{ end }}
-                  </div>
-                  <h3 class="pub-title">
-                    {{ if $primaryUrl }}<a href="{{ $primaryUrl }}" target="_blank" rel="noopener">{{ .Title }}</a>{{ else }}{{ .Title }}{{ end }}
-                  </h3>
-                  <p class="pub-authors">{{ with .Params.authors }}{{ delimit . ", " }}{{ end }}</p>
-                  <div class="pub-actions">
-                    {{ with .Params.url_pdf }}{{ if . }}<a href="{{ . }}" class="pub-btn pub-btn-pdf" target="_blank" rel="noopener">PDF</a>{{ end }}{{ end }}
-                    {{ with .Params.url_video }}{{ if . }}<a href="{{ . }}" class="pub-btn pub-btn-video" target="_blank" rel="noopener">Video</a>{{ end }}{{ end }}
-                    {{ with .Params.url_source }}{{ if . }}<a href="{{ . }}" class="pub-btn pub-btn-source" target="_blank" rel="noopener">Website</a>{{ end }}{{ end }}
-                  </div>
-                </div>
-              </article>
-              {{ end }}
-              {{ end }}
+      {{ with $p.Params.related_pubs }}
+      <div class="project-pubs">
+        {{ range . }}
+        {{ $slug := . }}
+        {{ $pub := index (where site.RegularPages "File.Dir" (printf "publication/%s/" $slug)) 0 }}
+        {{ with $pub }}
+        {{ $primaryUrl := "" }}
+        {{ with .Params.url_pdf }}{{ if . }}{{ $primaryUrl = . }}{{ end }}{{ end }}
+        {{ if not $primaryUrl }}{{ with .Params.url_source }}{{ if . }}{{ $primaryUrl = . }}{{ end }}{{ end }}{{ end }}
+        {{ if not $primaryUrl }}{{ with .Params.url_video }}{{ if . }}{{ $primaryUrl = . }}{{ end }}{{ end }}{{ end }}
+        <article class="pub-entry project-pub-entry">
+          <div class="pub-body">
+            <div class="pub-meta-top">
+              {{ with .Params.publication }}<span class="pub-venue">{{ . | markdownify }}</span>{{ end }}
             </div>
-            {{ end }}
-
+            <h3 class="pub-title">
+              {{ if $primaryUrl }}<a href="{{ $primaryUrl }}" target="_blank" rel="noopener">{{ .Title }}</a>{{ else }}{{ .Title }}{{ end }}
+            </h3>
+            <p class="pub-authors">{{ with .Params.authors }}{{ delimit . ", " }}{{ end }}</p>
+            <div class="pub-actions">
+              {{ with .Params.url_pdf }}{{ if . }}<a href="{{ . }}" class="pub-btn pub-btn-pdf" target="_blank" rel="noopener">PDF</a>{{ end }}{{ end }}
+              {{ with .Params.url_video }}{{ if . }}<a href="{{ . }}" class="pub-btn pub-btn-video" target="_blank" rel="noopener">Video</a>{{ end }}{{ end }}
+              {{ with .Params.url_source }}{{ if . }}<a href="{{ . }}" class="pub-btn pub-btn-source" target="_blank" rel="noopener">Website</a>{{ end }}{{ end }}
+            </div>
           </div>
-        </div>
+        </article>
+        {{ end }}
         {{ end }}
       </div>
       {{ end }}
+
     </div>
-
+    {{ end }}
   </div>
+  {{ end }}
+
 </section>
-
-<script>
-function toggleProject(id) {
-  var el = document.getElementById(id);
-  if (!el) return;
-  var isOpen = el.classList.contains('is-open');
-  document.querySelectorAll('.project-item.is-open').forEach(function(a) {
-    a.classList.remove('is-open');
-    a.querySelector('.project-trigger').setAttribute('aria-expanded', 'false');
-  });
-  if (!isOpen) {
-    el.classList.add('is-open');
-    el.querySelector('.project-trigger').setAttribute('aria-expanded', 'true');
-  }
-}
-
-/* Scroll-spy: highlight the active theme in the left nav */
-(function () {
-  var sections = Array.from(document.querySelectorAll('.theme-section'));
-  var links    = Array.from(document.querySelectorAll('.theme-nav-link'));
-  if (!sections.length || !links.length) return;
-
-  function setActive(id) {
-    links.forEach(function (l) {
-      l.classList.toggle('is-active', l.getAttribute('href') === '#' + id);
-    });
-  }
-
-  if (sections[0]) setActive(sections[0].id);
-
-  var observer = new IntersectionObserver(function (entries) {
-    entries.forEach(function (entry) {
-      if (entry.isIntersecting) setActive(entry.target.id);
-    });
-  }, { rootMargin: '-10% 0px -70% 0px', threshold: 0 });
-
-  sections.forEach(function (s) { observer.observe(s); });
-
-  links.forEach(function (link) {
-    link.addEventListener('click', function (e) {
-      var target = document.getElementById(link.getAttribute('href').slice(1));
-      if (!target) return;
-      e.preventDefault();
-      setActive(target.id);
-      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    });
-  });
-})();
-</script>
 {{ end }}
