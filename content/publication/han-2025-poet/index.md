@@ -13,5 +13,6 @@ publication_types:
 - paper-conference
 publication: '*Proceedings of the 38th Annual ACM Symposium on User Interface Software and …*'
 url_pdf: 'https://dl.acm.org/doi/abs/10.1145/3746059.3747710'
+venue_short: 'UIST'
 featured: false
 ---

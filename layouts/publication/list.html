@@ -3,41 +3,41 @@
 
   <h1 class="pub-list-title">Publications</h1>
 
-  {{/* Group publications by year descending using Hugo's built-in GroupByDate */}}
   {{ $pubs := where site.RegularPages "Section" "publication" }}
   {{ $pubs = where $pubs "Params.draft" "ne" true }}
 
+  {{/* Collect unique venue_short values in order of first appearance */}}
+  {{ $venues := slice }}
+  {{ range $pubs.ByDate.Reverse }}
+    {{ $vs := .Params.venue_short_override | default .Params.venue_short }}
+    {{ if and $vs (not (in $venues $vs)) }}
+      {{ $venues = $venues | append $vs }}
+    {{ end }}
+  {{ end }}
+
+  {{/* Filter bar */}}
+  <div class="pub-filter-bar">
+    <button class="pub-filter-btn is-active" data-venue="all">All</button>
+    {{ range $venues }}
+    <button class="pub-filter-btn" data-venue="{{ . }}">{{ . }}</button>
+    {{ end }}
+  </div>
+
+  {{/* Publications grouped by year */}}
   {{ range $pubs.GroupByDate "2006" }}
   <div class="pub-year-group">
     <h2 class="pub-year-label">{{ .Key }}</h2>
     <div class="pub-year-list">
       {{ range .Pages }}
-
-      {{/* Determine type badge */}}
-      {{ $typeLabel := "" }}
-      {{ $typeClass := "" }}
-      {{ with .Params.publication_types }}
-        {{ $t := index . 0 }}
-        {{ if eq $t "article-journal" }}
-          {{ $typeLabel = "Journal" }}{{ $typeClass = "badge-journal" }}
-        {{ else if eq $t "paper-conference" }}
-          {{ $typeLabel = "Conference" }}{{ $typeClass = "badge-conference" }}
-        {{ else if eq $t "chapter" }}
-          {{ $typeLabel = "Workshop" }}{{ $typeClass = "badge-workshop" }}
-        {{ else if eq $t "manuscript" }}
-          {{ $typeLabel = "Preprint" }}{{ $typeClass = "badge-preprint" }}
-        {{ else }}
-          {{ $typeLabel = $t }}{{ $typeClass = "badge-other" }}
-        {{ end }}
-      {{ end }}
-
-      {{/* Thumbnail: page resource named featured.* */}}
+      {{ $vs := .Params.venue_short_override | default .Params.venue_short }}
       {{ $thumb := "" }}
-      {{ with .Resources.GetMatch "featured*" }}
-        {{ $thumb = .RelPermalink }}
-      {{ end }}
+      {{ with .Resources.GetMatch "featured*" }}{{ $thumb = .RelPermalink }}{{ end }}
+      {{ $primaryUrl := "" }}
+      {{ with .Params.url_pdf }}{{ if . }}{{ $primaryUrl = . }}{{ end }}{{ end }}
+      {{ if not $primaryUrl }}{{ with .Params.url_source }}{{ if . }}{{ $primaryUrl = . }}{{ end }}{{ end }}{{ end }}
+      {{ if not $primaryUrl }}{{ with .Params.url_video }}{{ if . }}{{ $primaryUrl = . }}{{ end }}{{ end }}{{ end }}
 
-      <article class="pub-entry{{ if $thumb }} has-thumb{{ end }}">
+      <article class="pub-entry{{ if $thumb }} has-thumb{{ end }}" data-venue="{{ $vs }}">
         {{ if $thumb }}
         <div class="pub-thumb">
           <img src="{{ $thumb }}" alt="{{ .Title }}" loading="lazy">
@@ -45,43 +45,50 @@
         {{ end }}
         <div class="pub-body">
           <div class="pub-meta-top">
-            {{ if $typeLabel }}
-            <span class="pub-badge {{ $typeClass }}">{{ $typeLabel }}</span>
-            {{ end }}
-            {{ $vs := .Params.venue_short_override | default .Params.venue_short }}
-            {{ if $vs }}<span class="venue-short-tag">{{ $vs }}</span>{{ end }}
-            {{ with .Params.publication }}
-            <span class="pub-venue">{{ . | markdownify }}</span>
-            {{ end }}
+            {{ with .Params.publication }}<span class="pub-venue">{{ . | markdownify }}</span>{{ end }}
           </div>
-          {{ $primaryUrl := "" }}
-          {{ with .Params.url_pdf }}{{ if . }}{{ $primaryUrl = . }}{{ end }}{{ end }}
-          {{ if not $primaryUrl }}{{ with .Params.url_source }}{{ if . }}{{ $primaryUrl = . }}{{ end }}{{ end }}{{ end }}
-          {{ if not $primaryUrl }}{{ with .Params.url_video }}{{ if . }}{{ $primaryUrl = . }}{{ end }}{{ end }}{{ end }}
           <h3 class="pub-title">
             {{ if $primaryUrl }}<a href="{{ $primaryUrl }}" target="_blank" rel="noopener">{{ .Title }}</a>{{ else }}{{ .Title }}{{ end }}
           </h3>
-          <p class="pub-authors">
-            {{ with .Params.authors }}{{ delimit . ", " }}{{ end }}
-          </p>
+          <p class="pub-authors">{{ with .Params.authors }}{{ delimit . ", " }}{{ end }}</p>
           <div class="pub-actions">
-            {{ with .Params.url_pdf }}{{ if . }}
-            <a href="{{ . }}" class="pub-btn pub-btn-pdf" target="_blank" rel="noopener">PDF</a>
-            {{ end }}{{ end }}
-            {{ with .Params.url_video }}{{ if . }}
-            <a href="{{ . }}" class="pub-btn pub-btn-video" target="_blank" rel="noopener">Video</a>
-            {{ end }}{{ end }}
-            {{ with .Params.url_source }}{{ if . }}
-            <a href="{{ . }}" class="pub-btn pub-btn-source" target="_blank" rel="noopener">Website</a>
-            {{ end }}{{ end }}
+            {{ with .Params.url_pdf }}{{ if . }}<a href="{{ . }}" class="pub-btn pub-btn-pdf" target="_blank" rel="noopener">PDF</a>{{ end }}{{ end }}
+            {{ with .Params.url_video }}{{ if . }}<a href="{{ . }}" class="pub-btn pub-btn-video" target="_blank" rel="noopener">Video</a>{{ end }}{{ end }}
+            {{ with .Params.url_source }}{{ if . }}<a href="{{ . }}" class="pub-btn pub-btn-source" target="_blank" rel="noopener">Website</a>{{ end }}{{ end }}
           </div>
         </div>
       </article>
-
       {{ end }}
     </div>
   </div>
   {{ end }}
 
 </section>
+
+<script>
+(function () {
+  var btns = Array.from(document.querySelectorAll('.pub-filter-btn'));
+  var entries = Array.from(document.querySelectorAll('.pub-entry[data-venue]'));
+  var yearGroups = Array.from(document.querySelectorAll('.pub-year-group'));
+
+  function filter(venue) {
+    btns.forEach(function (b) {
+      b.classList.toggle('is-active', b.dataset.venue === venue);
+    });
+    entries.forEach(function (e) {
+      var match = venue === 'all' || e.dataset.venue === venue;
+      e.style.display = match ? '' : 'none';
+    });
+    /* hide year headings that have no visible entries */
+    yearGroups.forEach(function (g) {
+      var visible = g.querySelectorAll('.pub-entry:not([style*="display: none"])').length;
+      g.style.display = visible ? '' : 'none';
+    });
+  }
+
+  btns.forEach(function (btn) {
+    btn.addEventListener('click', function () { filter(btn.dataset.venue); });
+  });
+})();
+</script>
 {{ end }}
