@@ -44,13 +44,11 @@
         </div>
         {{ end }}
         <div class="pub-body">
-          <div class="pub-meta-top">
-            {{ with .Params.publication }}<span class="pub-venue">{{ . | markdownify }}</span>{{ end }}
-          </div>
           <h3 class="pub-title">
             {{ if $primaryUrl }}<a href="{{ $primaryUrl }}" target="_blank" rel="noopener">{{ .Title }}</a>{{ else }}{{ .Title }}{{ end }}
           </h3>
           <p class="pub-authors">{{ with .Params.authors }}{{ delimit . ", " }}{{ end }}</p>
+          {{ with .Params.publication }}<p class="pub-venue">{{ . | markdownify }}</p>{{ end }}
           <div class="pub-actions">
             {{ with .Params.url_pdf }}{{ if . }}<a href="{{ . }}" class="pub-btn pub-btn-pdf" target="_blank" rel="noopener">PDF</a>{{ end }}{{ end }}
             {{ with .Params.url_video }}{{ if . }}<a href="{{ . }}" class="pub-btn pub-btn-video" target="_blank" rel="noopener">Video</a>{{ end }}{{ end }}
