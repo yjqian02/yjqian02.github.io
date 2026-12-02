@@ -11,9 +11,9 @@ authors:
 date: '2025-01-01'
 publishDate: '2025-01-01'
 publication_types:
-- manuscript
-publication: '*arXiv preprint arXiv:2506.05687*'
-venue_short: 'Preprint'
+- paper-conference
+publication: '*AAAI/ACM Conference on AI, Ethics, and Society (AIES)*'
+venue_short: 'AIES'
 url_pdf: 'https://ojs.aaai.org/index.php/AIES/article/view/36754'
 featured: false
 ---
