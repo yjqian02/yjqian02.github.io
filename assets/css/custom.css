@@ -447,14 +447,10 @@ body {
 }
 
 .pub-year-label {
-  font-family: 'Raleway', sans-serif;
-  font-size: 1.5rem;
-  font-style: italic;
-  font-weight: 400;
-  color: var(--deep-purple);
-  opacity: 0.4;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: inherit;
   margin: 0 0 1.25rem;
-  letter-spacing: -0.01em;
 }
 
 .pub-year-list {
@@ -545,29 +541,30 @@ body {
 }
 
 .pub-venue {
-  font-size: 0.78rem;
-  opacity: 0.5;
-  font-style: italic;
+  font-size: 0.8rem;
+  opacity: 0.6;
+  margin: 0;
 }
 
 .pub-title {
   font-size: 0.97rem;
-  font-weight: 600;
+  font-weight: 700;
   line-height: 1.4;
-  margin: 0.1rem 0 0;
+  margin: 0;
+  color: inherit;
 }
 
 .pub-title a {
+  color: inherit;
   text-decoration: none;
 }
 
 .pub-title a:hover {
-  color: var(--teal);
+  text-decoration: underline;
 }
 
 .pub-authors {
   font-size: 0.8rem;
-  opacity: 0.5;
   margin: 0;
   line-height: 1.4;
 }
