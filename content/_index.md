@@ -51,15 +51,6 @@ sections:
               <div class="news-subcol upcoming-col">
                 <h3 class="bio-section-heading">Upcoming</h3>
                 <div class="news-upcoming-cards">
-                  <div class="news-card upcoming-card">
-                    <div class="news-card-body">
-                      <span class="news-card-date">Dec 2026</span>
-                      <p class="news-card-text">Giving a lightning talk at the "Wired for Wellbeing: Research about Safer Digital Lives" virtual showcase</p>
-                      <div class="news-card-divider"></div>
-                      <span class="news-card-venue">T&S Research Coalition</span>
-                      <span class="news-card-location">🌐 Virtual</span>
-                    </div>
-                  </div>
                 </div>
               </div>
               <div class="news-subcol recent-col">
